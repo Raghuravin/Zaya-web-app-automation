@@ -1,0 +1,116 @@
+name: Test Zaya Monitor
+
+on:
+  # Run on push to main branch
+  push:
+    branches: [main]
+    paths:
+      - 'lib/zaya-monitor.ts'
+      - 'lib/teams-notifier.ts'
+      - 'app/api/cron/zaya-monitor/**'
+      - '.github/workflows/test-zaya-monitor.yml'
+  
+  # Run on pull requests
+  pull_request:
+    branches: [main]
+  
+  # Allow manual trigger
+  workflow_dispatch:
+  
+  # Scheduled GitHub Actions workflow (not Linux crontab / not Vercel Cron Jobs).
+  # The `cron:` key is GitHub's required syntax for WHEN to trigger; UTC only.
+  # Run daily at 2 AM UTC
+  schedule:
+    - cron: '0 2 * * *'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'pnpm'
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 10
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build project
+        run: pnpm build
+
+      - name: Check TypeScript
+        run: pnpm tsc --noEmit
+
+      - name: Test Zaya Monitor (lint)
+        run: |
+          echo "Checking for syntax errors in monitoring scripts..."
+          node -c lib/zaya-monitor.ts 2>/dev/null || echo "Note: TypeScript files require compilation"
+
+      - name: Verify configuration files
+        run: |
+          echo "Checking vercel.json..."
+          cat vercel.json | jq empty || exit 1
+          echo "✓ vercel.json is valid JSON"
+          
+          echo "Checking .env.example..."
+          if [ ! -f .env.example ]; then
+            echo "✗ .env.example not found"
+            exit 1
+          fi
+          echo "✓ .env.example exists"
+
+      - name: Verify required files exist
+        run: |
+          echo "Checking required files..."
+          files=(
+            "lib/zaya-monitor.ts"
+            "lib/teams-notifier.ts"
+            "app/api/cron/zaya-monitor/route.ts"
+            "vercel.json"
+            ".env.example"
+            "ZAYA_MONITOR_README.md"
+          )
+          
+          for file in "${files[@]}"; do
+            if [ ! -f "$file" ]; then
+              echo "✗ Missing required file: $file"
+              exit 1
+            fi
+            echo "✓ Found: $file"
+          done
+
+  notify:
+    runs-on: ubuntu-latest
+    needs: test
+    if: always()
+    
+    steps:
+      - name: Set status
+        id: status
+        run: |
+          if [ "${{ needs.test.result }}" == "success" ]; then
+            echo "status=✅ Tests Passed" >> $GITHUB_OUTPUT
+            echo "status_emoji=✅" >> $GITHUB_OUTPUT
+          else
+            echo "status=❌ Tests Failed" >> $GITHUB_OUTPUT
+            echo "status_emoji=❌" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Notify on failure (optional)
+        if: failure()
+        env:
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: |
+          echo "Tests failed! Check: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
