@@ -1,0 +1,41 @@
+# Hourly Zaya monitor on GitHub Actions (UTC). Repository secrets:
+#   ZAYA_EMAIL, ZAYA_PASSWORD, TEAMS_WEBHOOK_URL
+# https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#schedule
+
+name: Zaya Monitor (hourly)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 * * * *'
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      ZAYA_EMAIL: ${{ secrets.ZAYA_EMAIL }}
+      ZAYA_PASSWORD: ${{ secrets.ZAYA_PASSWORD }}
+      TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run Zaya monitor
+        run: pnpm test:zaya-monitor

@@ -131,7 +131,7 @@ After successful setup, you should see:
 
 - ✅ A notification message in your channel saying the webhook was added
 - ✅ Test messages appearing when you test the webhook
-- ✅ Full monitoring alerts when your scheduled monitor runs (e.g. **Vercel Cron Jobs** or a **scheduled GitHub Actions workflow**)
+- ✅ Full monitoring alerts when your scheduled monitor runs (e.g. **GitHub Actions** workflow)
 
 ## Webhook Retention and Expiration
 

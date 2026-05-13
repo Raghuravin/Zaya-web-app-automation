@@ -7,8 +7,8 @@ on:
     paths:
       - 'lib/zaya-monitor.ts'
       - 'lib/teams-notifier.ts'
-      - 'app/api/cron/zaya-monitor/**'
       - '.github/workflows/test-zaya-monitor.yml'
+      - '.github/workflows/zaya-monitor-hourly.yml'
   
   # Run on pull requests
   pull_request:
@@ -16,12 +16,6 @@ on:
   
   # Allow manual trigger
   workflow_dispatch:
-  
-  # Scheduled GitHub Actions workflow (not Linux crontab / not Vercel Cron Jobs).
-  # The `cron:` key is GitHub's required syntax for WHEN to trigger; UTC only.
-  # Run daily at 2 AM UTC
-  schedule:
-    - cron: '0 2 * * *'
 
 jobs:
   test:
@@ -58,10 +52,6 @@ jobs:
 
       - name: Verify configuration files
         run: |
-          echo "Checking vercel.json..."
-          cat vercel.json | jq empty || exit 1
-          echo "✓ vercel.json is valid JSON"
-          
           echo "Checking .env.example..."
           if [ ! -f .env.example ]; then
             echo "✗ .env.example not found"
@@ -75,8 +65,7 @@ jobs:
           files=(
             "lib/zaya-monitor.ts"
             "lib/teams-notifier.ts"
-            "app/api/cron/zaya-monitor/route.ts"
-            "vercel.json"
+            ".github/workflows/zaya-monitor-hourly.yml"
             ".env.example"
             "ZAYA_MONITOR_README.md"
           )

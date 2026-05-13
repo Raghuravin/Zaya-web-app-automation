@@ -40,51 +40,36 @@ lib/
     └── Handles webhook communication
 ```
 
-### API & Endpoint Files
+### Scheduled runs (GitHub Actions)
 
 ```
-app/
-└── api/
-    └── cron/
-        └── zaya-monitor/
-            └── route.ts (51 lines)
-                ├── HTTP endpoint for Vercel Cron Jobs
-                ├── Authenticates with CRON_SECRET
-                ├── Orchestrates monitoring run
-                └── Returns detailed results
+.github/workflows/
+├── zaya-monitor-hourly.yml
+│   ├── Hourly monitor (UTC) + workflow_dispatch
+│   ├── Secrets: ZAYA_EMAIL, ZAYA_PASSWORD, TEAMS_WEBHOOK_URL
+│   └── Installs Playwright Chromium then pnpm test:zaya-monitor
+│
+└── test-zaya-monitor.yml
+    ├── CI: validate repo layout and config on push / PR
+    └── Manual trigger
 ```
 
 ### Configuration Files
 
 ```
-vercel.json (9 lines)
-├── Vercel Cron Jobs schedule (Option A)
-├── Example: every hour (0 * * * *)
-└── Alternative: scheduled GitHub Actions workflow (see ZAYA_MONITOR_README.md)
-
-.env.example (14 lines)
-├── Template for environment variables
-├── Required credentials
-├── Documentation of all settings
-└── Used as reference for setup
+.env.example
+├── Template for ZAYA_EMAIL, ZAYA_PASSWORD, TEAMS_WEBHOOK_URL
+└── Copy to .env.local for local runs (gitignored)
 ```
 
 ### Utility & Development Files
 
 ```
 scripts/
-└── test-zaya-monitor.ts (64 lines)
-    ├── Manual test script for local development
-    ├── Can run before deploying to Vercel
-    └── Shows detailed test results and timing
-
-.github/
-└── workflows/
-    └── test-zaya-monitor.yml (115 lines)
-        ├── GitHub Actions CI/CD workflow
-        ├── Runs on push and PR
-        ├── Validates configuration
-        └── Allows manual trigger
+├── load-env.ts
+│   └── Loads .env + .env.local for local runs
+└── test-zaya-monitor.ts
+    └── Runs runZayaMonitor(); used locally and in CI
 ```
 
 ### Documentation Files
@@ -157,18 +142,17 @@ scripts/
 ### "I'm having issues"
 1. [`ZAYA_MONITOR_README.md`](ZAYA_MONITOR_README.md) - Troubleshooting section
 2. [`docs/QUICKSTART.md`](docs/QUICKSTART.md) - Common issues
-3. Check Vercel logs and error messages
+3. Check GitHub Actions logs and error messages
 
 ### "I want to understand how it works"
 1. [`SETUP_VISUAL_GUIDE.md`](SETUP_VISUAL_GUIDE.md) - Visual explanation
 2. [`IMPLEMENTATION_SUMMARY.md`](IMPLEMENTATION_SUMMARY.md) - Technical details
-3. Review source code in `lib/` and `app/api/`
+3. Review source code in `lib/` and `.github/workflows/`
 
 ### "I need to modify the monitoring"
 1. [`ZAYA_MONITOR_README.md`](ZAYA_MONITOR_README.md) - Monitoring script details
 2. Edit `lib/zaya-monitor.ts` for test changes
-3. Edit `vercel.json` for schedule changes
-4. Redeploy
+3. Edit `.github/workflows/zaya-monitor-hourly.yml` for schedule changes (UTC)
 
 ---
 
@@ -201,10 +185,9 @@ scripts/
 - [`DEPLOYMENT_CHECKLIST.md`](DEPLOYMENT_CHECKLIST.md) - Verification section
 
 ### Monitoring Schedule
-- [`vercel.json`](vercel.json) - **Vercel Cron Jobs** schedule expression
-- [`.github/workflows/`](.github/workflows/) - **Scheduled GitHub Actions workflows** (`on.schedule`, UTC)
-- [`SETUP_VISUAL_GUIDE.md`](SETUP_VISUAL_GUIDE.md) - Schedule visualization
-- [`ZAYA_MONITOR_README.md`](ZAYA_MONITOR_README.md) - Scheduling options & terminology
+- [`.github/workflows/zaya-monitor-hourly.yml`](.github/workflows/zaya-monitor-hourly.yml) - hourly workflow (`on.schedule`, UTC)
+- [GitHub: workflow schedules](https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#schedule)
+- [`ZAYA_MONITOR_README.md`](ZAYA_MONITOR_README.md) - setup
 
 ### Teams Integration
 - [`docs/TEAMS_WEBHOOK_SETUP.md`](docs/TEAMS_WEBHOOK_SETUP.md) - Complete guide
@@ -237,10 +220,9 @@ scripts/
 
 | File | Size | Complexity | Read Time |
 |------|------|-----------|-----------|
-| `lib/zaya-monitor.ts` | 261 lines | High | 15 min |
-| `lib/teams-notifier.ts` | 72 lines | Low | 5 min |
-| `app/api/cron/zaya-monitor/route.ts` | 51 lines | Medium | 5 min |
-| `ZAYA_MONITOR_README.md` | 260 lines | Medium | 20 min |
+| `lib/zaya-monitor.ts` | (see file) | High | 15 min |
+| `lib/teams-notifier.ts` | (see file) | Low | 5 min |
+| `ZAYA_MONITOR_README.md` | (see file) | Medium | 20 min |
 | `docs/TEAMS_WEBHOOK_SETUP.md` | 257 lines | Low | 15 min |
 | `docs/QUICKSTART.md` | 182 lines | Low | 5 min |
 | `DEPLOYMENT_CHECKLIST.md` | 252 lines | Low | 10 min |
@@ -306,32 +288,22 @@ START
   - Colors code based on status
   - Includes error details
 
-### [`app/api/cron/zaya-monitor/route.ts`](app/api/cron/zaya-monitor/route.ts)
-- **Function:** `GET(request)`
-- **What it does:**
-  - Receives scheduled HTTP request from **Vercel Cron Jobs**
-  - Authenticates using CRON_SECRET
-  - Calls monitoring function
-  - Returns results
-
 ---
 
 ## 🔗 Related Resources
 
 ### External Documentation
-- [Vercel Cron Jobs](https://vercel.com/docs/cron-jobs)
 - [GitHub Actions scheduled events](https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#schedule)
 - [Playwright Documentation](https://playwright.dev)
 - [Microsoft Teams Webhooks](https://docs.microsoft.com/microsoftteams/platform/webhooks-and-connectors/)
-- [Schedule expression helper (crontab.guru)](https://crontab.guru)
 
 ### Next Steps in This Project
 1. Read [`docs/QUICKSTART.md`](docs/QUICKSTART.md)
 2. Set up Teams webhook from [`docs/TEAMS_WEBHOOK_SETUP.md`](docs/TEAMS_WEBHOOK_SETUP.md)
-3. Add environment variables to Vercel
-4. Deploy using [`DEPLOYMENT_CHECKLIST.md`](DEPLOYMENT_CHECKLIST.md)
-5. Verify with manual curl test
-6. Monitor in Teams channel
+3. Add **GitHub Actions** secrets: `ZAYA_EMAIL`, `ZAYA_PASSWORD`, `TEAMS_WEBHOOK_URL`
+4. Use [`DEPLOYMENT_CHECKLIST.md`](DEPLOYMENT_CHECKLIST.md) if helpful
+5. Run `pnpm test:zaya-monitor` locally or **Actions → Zaya Monitor (hourly) → Run workflow**
+6. Monitor your Teams channel
 
 ---
 
@@ -341,12 +313,11 @@ Use this to track your progress:
 
 - [ ] Read [`docs/QUICKSTART.md`](docs/QUICKSTART.md)
 - [ ] Created Teams webhook
-- [ ] Added 4 environment variables to Vercel
-- [ ] Deployed code to Vercel
-- [ ] Tested with curl command
+- [ ] Added 3 GitHub Actions secrets (or `.env.local` for local only)
+- [ ] Ran `pnpm test:zaya-monitor` or a successful Actions run
 - [ ] Received Teams notification
-- [ ] Verified schedule in `vercel.json`
-- [ ] Checked Vercel Function Logs
+- [ ] Confirmed `zaya-monitor-hourly.yml` schedule on default branch
+- [ ] Reviewed GitHub Actions logs if needed
 
 **Status:** All items checked = ✅ Ready for production monitoring!
 
@@ -360,7 +331,7 @@ Use this to track your progress:
 | What files were created? | **This file** (`INDEX.md`) |
 | How do I create the Teams webhook? | [`docs/TEAMS_WEBHOOK_SETUP.md`](docs/TEAMS_WEBHOOK_SETUP.md) |
 | What's not working? | [`ZAYA_MONITOR_README.md`](ZAYA_MONITOR_README.md) (Troubleshooting) |
-| How do I change the schedule? | [`SETUP_VISUAL_GUIDE.md`](SETUP_VISUAL_GUIDE.md) (Schedule section) |
+| How do I change the schedule? | [`.github/workflows/zaya-monitor-hourly.yml`](.github/workflows/zaya-monitor-hourly.yml) (`on.schedule`, UTC) |
 | What do I need to do before deploying? | [`DEPLOYMENT_CHECKLIST.md`](DEPLOYMENT_CHECKLIST.md) |
 | How does the monitoring work? | [`IMPLEMENTATION_SUMMARY.md`](IMPLEMENTATION_SUMMARY.md) |
 | Can I test locally first? | [`ZAYA_MONITOR_README.md`](ZAYA_MONITOR_README.md) (Local Testing) |

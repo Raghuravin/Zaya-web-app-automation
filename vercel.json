@@ -1,8 +1,0 @@
-{
-  "crons": [
-    {
-      "path": "/api/cron/zaya-monitor",
-      "schedule": "0 * * * *"
-    }
-  ]
-}
