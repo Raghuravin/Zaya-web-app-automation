@@ -6,9 +6,8 @@ This project includes an automated Playwright script that monitors the Zaya web 
 
 ✅ **Scheduled monitoring** — hourly (or edit the workflow) on GitHub-hosted runners  
 ✅ **Login verification** — tests authentication with configured credentials  
-✅ **Dashboard verification** — confirms dashboard loads without errors  
-✅ **Navigation testing** — left menu and Jobs section  
-✅ **Error detection** — captures UI errors where selectors match  
+✅ **Dashboard verification** — confirms post-login dashboard loads without blocking errors  
+✅ **Error detection** — captures visible alerts/errors on the dashboard where selectors match  
 ✅ **Teams notifications** — one card per run (pass or fail)  
 ✅ **Local runs** — `.env.local` + `pnpm test:zaya-monitor`  
 
@@ -16,10 +15,9 @@ This project includes an automated Playwright script that monitors the Zaya web 
 
 1. Open the login page  
 2. Submit credentials  
-3. Verify dashboard / redirect  
-4. Exercise navigation (menu → Jobs)  
-5. Collect errors  
-6. Post result to Teams  
+3. Verify redirect and dashboard load  
+4. Check for visible error indicators on the dashboard  
+5. Post result to Teams  
 
 ## Setup
 

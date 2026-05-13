@@ -2,7 +2,7 @@
 
 ## What runs
 
-1. **`lib/zaya-monitor.ts`** — Playwright opens Zaya, logs in, checks dashboard and Jobs navigation, builds a result object, calls **`sendTeamsNotification`** once per run (pass or fail).
+1. **`lib/zaya-monitor.ts`** — Playwright opens Zaya, logs in, waits for the dashboard, builds a result object, calls **`sendTeamsNotification`** once per run (pass or fail).
 2. **`lib/teams-notifier.ts`** — POSTs a MessageCard-style payload to `TEAMS_WEBHOOK_URL`.
 3. **`scripts/test-zaya-monitor.ts`** — Local/CI entry: loads `.env` / `.env.local`, runs `runZayaMonitor()`.
 4. **`.github/workflows/zaya-monitor-hourly.yml`** — Installs deps + Chromium, runs `pnpm test:zaya-monitor` on a timetable (UTC). Secrets: `ZAYA_EMAIL`, `ZAYA_PASSWORD`, `TEAMS_WEBHOOK_URL`.

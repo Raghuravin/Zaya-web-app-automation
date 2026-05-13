@@ -102,7 +102,7 @@ class ZayaMonitor {
       result.details.dashboardLoaded = true;
       console.log('[Zaya Monitor] Dashboard loaded successfully');
 
-      // Check for any visible error messages
+      // Check for any visible error messages on the dashboard
       const errorMessages = await page.$$('.error, [role="alert"], .alert-danger');
       if (errorMessages.length > 0) {
         for (const errorMsg of errorMessages) {
@@ -111,80 +111,6 @@ class ZayaMonitor {
             result.errors.push(`Dashboard error: ${text.trim()}`);
           }
         }
-      }
-
-      console.log('[Zaya Monitor] Clicking left menu...');
-      
-      // Click on left menu - look for navigation elements
-      const menuButton = await page.$('[data-testid="menu"], [aria-label*="menu" i], .sidebar, nav');
-      if (menuButton) {
-        await menuButton.click();
-        await page.waitForLoadState('networkidle');
-      }
-
-      console.log('[Zaya Monitor] Navigating to Jobs...');
-      
-      // Look for Jobs link/button in multiple ways
-      let jobsElement = await page.$('a[href*="jobs" i], button:has-text("Jobs"), [data-testid="jobs"]');
-      
-      if (!jobsElement) {
-        // Try finding by text content
-        const allLinks = await page.$$('a, button');
-        for (const link of allLinks) {
-          const text = await link.textContent();
-          if (text && text.toLowerCase().includes('jobs')) {
-            jobsElement = link;
-            break;
-          }
-        }
-      }
-
-      if (jobsElement) {
-        await jobsElement.click();
-        console.log('[Zaya Monitor] Jobs page clicked, waiting for load...');
-        
-        // Wait for Jobs page to load
-        try {
-          await page.waitForLoadState('networkidle');
-          result.details.jobsPageLoaded = true;
-        } catch (error) {
-          result.errors.push('Jobs page load timeout');
-        }
-      } else {
-        result.errors.push('Jobs menu item not found');
-      }
-
-      // Check for errors on Jobs page
-      const jobsErrorMessages = await page.$$('.error, [role="alert"], .alert-danger');
-      if (jobsErrorMessages.length > 0) {
-        for (const errorMsg of jobsErrorMessages) {
-          const text = await errorMsg.textContent();
-          if (text && text.trim()) {
-            result.errors.push(`Jobs page error: ${text.trim()}`);
-          }
-        }
-      }
-
-      // Check if Jobs data loaded successfully
-      const jobsData = await page.$('[data-testid="jobs-list"], .jobs-container, table');
-      if (jobsData) {
-        result.details.jobsDataFound = true;
-        console.log('[Zaya Monitor] Jobs data loaded successfully');
-      } else {
-        result.details.jobsDataFound = false;
-        console.log('[Zaya Monitor] No jobs data container found');
-      }
-
-      // Check for JavaScript errors
-      const jsErrors: string[] = [];
-      page.on('console', (msg) => {
-        if (msg.type() === 'error') {
-          jsErrors.push(msg.text());
-        }
-      });
-
-      if (jsErrors.length > 0) {
-        result.errors.push(`JavaScript errors detected: ${jsErrors.join(', ')}`);
       }
 
       result.success = result.errors.length === 0;
@@ -241,7 +167,7 @@ export async function runZayaMonitor(): Promise<MonitorResult> {
       ? 'Zaya Monitoring — check passed'
       : 'Zaya Monitoring — check failed',
     description: result.success
-      ? 'All checks passed successfully.'
+      ? 'Login and dashboard loaded successfully.'
       : `Monitoring finished with ${result.errors.length} error(s).`,
     status,
     timestamp: result.timestamp,

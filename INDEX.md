@@ -274,8 +274,7 @@ START
   - Launches Playwright browser
   - Navigates to login page
   - Enters credentials and logs in
-  - Verifies dashboard loads
-  - Navigates to Jobs section
+  - Verifies dashboard loads after login
   - Checks for errors
   - Returns detailed results
 
